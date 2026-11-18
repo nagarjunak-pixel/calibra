@@ -44,7 +44,10 @@ def wilson_interval(successes: int, n: int, conf: float = 0.95) -> Interval:
     denom = 1.0 + z * z / n
     centre = (p + z * z / (2 * n)) / denom
     half = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / denom
-    return Interval(p, max(0.0, centre - half), min(1.0, centre + half))
+    # The bounds are exactly 0 / 1 at the boundaries; pin them so libm rounding cannot leak in.
+    low = 0.0 if successes == 0 else max(0.0, centre - half)
+    high = 1.0 if successes == n else min(1.0, centre + half)
+    return Interval(p, low, high)
 
 
 def binom_cdf(k: int, n: int, p: float = 0.5) -> float:
