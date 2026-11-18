@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: "If you use or reference Calibra in LLM evaluation research or production model selection, please cite it as below."
+type: software
+title: "Calibra: Statistically Rigorous LLM Evaluation — Paired Significance Tests, Bradley-Terry Arena CIs, 2PL IRT Anchors, Calibration, MinHash-LSH Contamination & Judge Agreement"
+version: 1.0.0
+date-released: "2026-11-18"
+license: Apache-2.0
+url: "https://nagarjunak-pixel.github.io/"
+repository-code: "https://github.com/nagarjunak-pixel/calibra"
+authors:
+  - family-names: "Kamireddy"
+    given-names: "Nagarjuna Reddy"
+    affiliation: "Suryagentic AI"

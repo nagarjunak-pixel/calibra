@@ -1,0 +1,51 @@
+{
+  "wilson_95_coverage": 0.968,
+  "mcnemar": {
+    "type_i_error": 0.042,
+    "power_delta_0.07": 0.851
+  },
+  "paired_bootstrap_95_coverage": 0.945,
+  "arena": {
+    "spearman": 1.0,
+    "max_abs_error": 23.01353202181724,
+    "ci_coverage_of_true_ratings": 0.875,
+    "mean_ci_width": 31.819094401859957
+  },
+  "irt": {
+    "theta_spearman": 0.9905529313698251,
+    "difficulty_spearman": 0.9588716079766888,
+    "anchors": 30.0,
+    "items": 600.0,
+    "irt_anchor_mae": 0.042296017056227465,
+    "random_subset_mae": 0.06758333333333331
+  },
+  "calibration": {
+    "true_temperature": 2.5,
+    "fitted_temperature": 2.407066312534006,
+    "ece_before": 0.2017581899859881,
+    "ece_after": 0.018894870599092815
+  },
+  "contamination": {
+    "injected": 40.0,
+    "flagged": 39.0,
+    "precision": 1.0,
+    "recall": 0.975
+  },
+  "kernels": [
+    {
+      "kernel": "paired bootstrap (n=2000, B=10k)",
+      "native_ms": 11.5969580001547,
+      "numpy_ms": 115.8026670000254,
+      "bit_exact": true,
+      "speedup": 9.985607173750273
+    },
+    {
+      "kernel": "MinHash signatures (2000 docs x 128 perms)",
+      "native_ms": 13.0984580000586,
+      "numpy_ms": 40.94291700039321,
+      "bit_exact": true,
+      "speedup": 3.125781446961928
+    }
+  ],
+  "native_backend": "c++20-native (clang++ -O3)"
+}
