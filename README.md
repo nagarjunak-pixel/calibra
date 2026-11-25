@@ -108,6 +108,6 @@ Koehn (2004) · Berg-Kirkpatrick et al. (2012) · Dror et al. (2018) · Card et 
 
 ## Author & Canonical Portfolio
 
-Engineered by **Nagarjuna Reddy Kamireddy** (*Principal / Lead AI Architect: LLM Evaluation, Agentic AI & GraphRAG*). Released under the [Apache-2.0 License](LICENSE).
+Engineered by **Nagarjuna Reddy Kamireddy** (*Lead AI Architect — LLM Evaluation, Agentic AI & GraphRAG*). Released under the [Apache-2.0 License](LICENSE).
 - **Architecture Portfolio & Case Studies:** [https://nagarjunak-pixel.github.io/](https://nagarjunak-pixel.github.io/)
 - **GitHub:** [@nagarjunak-pixel](https://github.com/nagarjunak-pixel) · **LinkedIn:** [in/nagarjuna-kamireddy](https://linkedin.com/in/nagarjuna-kamireddy)

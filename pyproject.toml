@@ -9,7 +9,7 @@ description = "Statistical LLM evaluation toolkit: paired bootstrap & exact McNe
 readme = "README.md"
 license = { text = "Apache-2.0" }
 requires-python = ">=3.12"
-authors = [{ name = "Nagarjuna Kamireddy", email = "sendemailtonagarjuna@gmail.com" }]
+authors = [{ name = "Nagarjuna Kamireddy", email = "writetonagarjuna@gmail.com" }]
 keywords = ["llm-evaluation", "statistics", "bootstrap", "item-response-theory", "bradley-terry", "calibration", "contamination"]
 dependencies = [
   "numpy>=1.26.0",
