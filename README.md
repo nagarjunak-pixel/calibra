@@ -13,7 +13,8 @@ Calibra answers those four questions with established methods, and every method 
 | Can we evaluate on fewer items? | 2PL item response theory (joint MAP, missing data allowed), stratified anchor selection, and accuracy prediction from anchors (tinyBenchmarks-style) |
 | Are the confidences meaningful? | ECE (equal-width and equal-mass bins), Murphy Brier decomposition, temperature scaling |
 | Did the test set leak? | MinHash + LSH banding with exact-Jaccard verification, and longest shared n-gram |
-| Can we trust the LLM judge? | Cohen's κ, Krippendorff's α (nominal and interval, missing data allowed), and a position-bias swap test with an exact sign test |
+| Can we trust the LLM judge? | Cohen's κ, Krippendorff's α (nominal and interval, missing data allowed), position-bias swap test with exact sign test, and **story-blind 7-check receipt verification** (`receipt_atomic_judge.py`) |
+| Does an agent survive multi-trial deployment? | Exact unbiased combinatorial **`pass@k` vs `pass^k`** reliability (`compute_multi_trial_reliability`), **`Vernier` rank-resolution & pool-reversal diagnostics** (`vernier_resolution.py`, `arXiv:2611.31619`), and **`bfloat16` cross-backend top-`k` parity auditing** (`cross_backend_parity.py`, `arXiv:2611.34462`) |
 
 The hot loops (bootstrap resampling, MinHash) run in **native C++20 kernels that are bit-exact with their NumPy twins**. Both backends use the same counter-based SplitMix64 stream and sum sequentially, and the C++ build sets `-ffp-contract=off`.
 

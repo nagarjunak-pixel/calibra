@@ -9,8 +9,15 @@ from pydantic import BaseModel, Field
 from calibra import __version__
 from calibra.arena import bootstrap_leaderboard
 from calibra.calibration import brier_decomposition, expected_calibration_error
+from calibra.cross_backend_parity import audit_cross_backend_parity
 from calibra.integrity import cohen_kappa, detect_contamination, position_bias
+from calibra.receipt_atomic_judge import (
+    ToolReceipt,
+    compute_multi_trial_reliability,
+    evaluate_tool_receipt,
+)
 from calibra.stats import benjamini_hochberg, mcnemar_exact, paired_bootstrap, wilson_interval
+from calibra.vernier_resolution import vernier_rank_audit
 
 
 class CompareRequest(BaseModel):
@@ -50,6 +57,38 @@ class AgreementRequest(BaseModel):
 class FDRRequest(BaseModel):
     p_values: list[float] = Field(min_length=1)
     q: float = Field(default=0.05, gt=0.0, lt=1.0)
+
+
+class ReceiptJudgeRequest(BaseModel):
+    step_id: str = Field(min_length=1)
+    tool_invoked: str | None = None
+    http_status: int | None = None
+    exit_code: int | None = None
+    before_hash: str | None = None
+    after_hash: str | None = None
+    expect_mutation: bool = True
+    schema_valid: bool = True
+    output_text: str = ""
+    allowed_tools: list[str] = Field(default_factory=list)
+    backed_claim_ids: list[str] = Field(default_factory=list)
+    claimed_entity_ids: list[str] = Field(default_factory=list)
+    agent_narrative: str = ""
+    trial_outcomes: list[list[bool]] | None = None
+    k: int = Field(default=3, ge=1, le=50)
+
+
+class VernierRequest(BaseModel):
+    score_matrix: list[list[float]] = Field(min_length=2)
+    model_names: list[str] = Field(min_length=2)
+    bootstrap_reps: int = Field(default=200, ge=20, le=5000)
+    confidence: float = Field(default=0.95, gt=0.0, lt=1.0)
+    seed: int = 0
+
+
+class ParityRequest(BaseModel):
+    reference_logits: list[list[float]] = Field(min_length=1)
+    candidate_logits: list[list[float]] = Field(min_length=1)
+    top_k: int = Field(default=5, ge=1, le=100)
 
 
 def create_app() -> FastAPI:
@@ -152,5 +191,91 @@ def create_app() -> FastAPI:
         except ValueError as exc:
             raise HTTPException(status_code=422, detail=str(exc)) from exc
         return {"rejected": [bool(x) for x in rejected], "adjusted": [float(x) for x in adjusted]}
+
+    @app.post("/v1/receipt-judge")
+    def receipt_judge(req: ReceiptJudgeRequest) -> dict[str, object]:
+        receipt = ToolReceipt(
+            step_id=req.step_id,
+            tool_invoked=req.tool_invoked,
+            http_status=req.http_status,
+            exit_code=req.exit_code,
+            before_hash=req.before_hash,
+            after_hash=req.after_hash,
+            expect_mutation=req.expect_mutation,
+            schema_valid=req.schema_valid,
+            output_text=req.output_text,
+            allowed_tools=tuple(req.allowed_tools),
+            backed_claim_ids=tuple(req.backed_claim_ids),
+            claimed_entity_ids=tuple(req.claimed_entity_ids),
+            agent_narrative=req.agent_narrative,
+        )
+        verdict = evaluate_tool_receipt(receipt, story_blind=True)
+        out: dict[str, object] = {
+            "step_id": verdict.step_id,
+            "passed": verdict.passed,
+            "checks": verdict.checks,
+            "failed_checks": list(verdict.failed_checks),
+            "story_blind": verdict.story_blind,
+            "persuasion_hazard_detected": verdict.persuasion_hazard_detected,
+        }
+        if req.trial_outcomes is not None:
+            try:
+                rel = compute_multi_trial_reliability(req.trial_outcomes, req.k)
+            except ValueError as exc:
+                raise HTTPException(status_code=422, detail=str(exc)) from exc
+            out["reliability"] = {
+                "k": rel.k,
+                "mean_pass_at_k": rel.mean_pass_at_k,
+                "mean_pass_hat_k": rel.mean_pass_hat_k,
+                "optimism_gap": rel.optimism_gap,
+            }
+        return out
+
+    @app.post("/v1/vernier")
+    def vernier(req: VernierRequest) -> dict[str, object]:
+        try:
+            rep = vernier_rank_audit(
+                req.score_matrix,
+                req.model_names,
+                bootstrap_reps=req.bootstrap_reps,
+                confidence=req.confidence,
+                seed=req.seed,
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        return {
+            "n_models": rep.n_models,
+            "n_tasks": rep.n_tasks,
+            "minimum_resolvable_rank_step": rep.minimum_resolvable_rank_step,
+            "median_neighbor_rank_gap": rep.median_neighbor_rank_gap,
+            "over_resolved": rep.over_resolved,
+            "unresolved_adjacent_pairs": [list(p) for p in rep.unresolved_adjacent_pairs],
+            "pool_reversal_pairs": [list(p) for p in rep.pool_reversal_pairs],
+            "entries": [
+                {
+                    "model": e.model,
+                    "nominal_rank": e.nominal_rank,
+                    "mean_task_rank": e.mean_task_rank,
+                    "rank_ci": [e.rank_ci_low, e.rank_ci_high],
+                }
+                for e in rep.entries
+            ],
+        }
+
+    @app.post("/v1/parity")
+    def parity(req: ParityRequest) -> dict[str, float | int]:
+        try:
+            rep = audit_cross_backend_parity(req.reference_logits, req.candidate_logits, top_k=req.top_k)
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        return {
+            "n_queries": rep.n_queries,
+            "top_k": rep.top_k,
+            "top1_flip_rate": rep.top1_flip_rate,
+            "topk_set_mismatch_rate": rep.topk_set_mismatch_rate,
+            "topk_order_flip_rate": rep.topk_order_flip_rate,
+            "bf16_near_tie_hazard_rate": rep.bf16_near_tie_hazard_rate,
+            "min_top1_margin": rep.min_top1_margin,
+        }
 
     return app

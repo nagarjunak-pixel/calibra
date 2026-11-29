@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "calibra"
-version = "1.0.0"
+version = "1.1.0"
 description = "Statistical LLM evaluation toolkit: paired bootstrap & exact McNemar, Bradley-Terry arena leaderboards with bootstrap CIs, 2PL IRT anchor-item benchmarking, calibration & temperature scaling, MinHash-LSH contamination detection, judge agreement & position bias, with bit-exact C++20 kernels"
 readme = "README.md"
 license = { text = "Apache-2.0" }
