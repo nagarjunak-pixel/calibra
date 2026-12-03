@@ -16,6 +16,11 @@ from calibra.cross_backend_parity import (
 from calibra.integrity import MinHasher, cohen_kappa, detect_contamination, krippendorff_alpha, position_bias
 from calibra.irt import fit_2pl, predict_accuracy, select_anchors
 from calibra.kernels import KernelBridge, get_bridge
+from calibra.offset_bias_audit import (
+    OffsetBiasAuditReport,
+    audit_offset_prior_bias,
+    debias_probabilities_with_null_prior,
+)
 from calibra.receipt_atomic_judge import (
     MultiTrialReliability,
     ReceiptVerdict,
@@ -37,7 +42,7 @@ from calibra.stats import (
 )
 from calibra.vernier_resolution import ModelRankEntry, VernierResolutionReport, vernier_rank_audit
 
-__version__ = "1.1.0"
+__version__ = "1.2.0"
 
 __all__ = [
     "CrossBackendParityReport",
@@ -45,11 +50,13 @@ __all__ = [
     "MinHasher",
     "ModelRankEntry",
     "MultiTrialReliability",
+    "OffsetBiasAuditReport",
     "ReceiptVerdict",
     "ToolReceipt",
     "VernierResolutionReport",
     "__version__",
     "audit_cross_backend_parity",
+    "audit_offset_prior_bias",
     "benjamini_hochberg",
     "bf16_ulp_step",
     "bootstrap_leaderboard",
@@ -57,6 +64,7 @@ __all__ = [
     "brier_decomposition",
     "cohen_kappa",
     "compute_multi_trial_reliability",
+    "debias_probabilities_with_null_prior",
     "detect_contamination",
     "evaluate_receipt_batch",
     "evaluate_tool_receipt",

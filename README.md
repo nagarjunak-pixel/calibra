@@ -53,7 +53,7 @@ flowchart LR
     S --> K["C++20 kernels: SplitMix64 bootstrap · MinHash"]
     G --> K
     K --- T["NumPy twins (bit-exact)"]
-    S --> API["FastAPI /v1/compare /arena /calibration /contamination /agreement /fdr"]
+    S --> API["FastAPI /v1/compare /arena /calibration /contamination /agreement /fdr /offset-audit"]
     A --> API
     C --> API
     G --> API
@@ -94,6 +94,7 @@ estimate = predict_accuracy(irt, anchors, new_model_responses[anchors])
   - The Bradley–Terry MLE checked against its closed form (Elo gap = 400·log₁₀ 3 for a 3:1 record).
 - **Bit-exact native ↔ NumPy kernels**, checked with Hypothesis property tests over random lengths, seeds and values.
 - **Gates:** ruff, `mypy --strict` on src and tests, pytest with **≥95% branch coverage** (currently 99%+), C++ built with `-Wall -Wextra -Werror` in CI. **No mocks.**
+- **`v1.2.0` — `OffsetSplit` Prior-Bias Decomposition (`src/calibra/offset_bias_audit.py`, `POST /v1/offset-audit`, `arXiv:2611.39674`):** Separates prompt-independent constant label/option preference (measured on content-free or permuted null counterfactuals) from genuine input-conditional discrimination across binary and multi-class LLM judges and decision routers.
 
 ## Scope and honest limits
 

@@ -11,6 +11,7 @@ from calibra.arena import bootstrap_leaderboard
 from calibra.calibration import brier_decomposition, expected_calibration_error
 from calibra.cross_backend_parity import audit_cross_backend_parity
 from calibra.integrity import cohen_kappa, detect_contamination, position_bias
+from calibra.offset_bias_audit import audit_offset_prior_bias
 from calibra.receipt_atomic_judge import (
     ToolReceipt,
     compute_multi_trial_reliability,
@@ -89,6 +90,13 @@ class ParityRequest(BaseModel):
     reference_logits: list[list[float]] = Field(min_length=1)
     candidate_logits: list[list[float]] = Field(min_length=1)
     top_k: int = Field(default=5, ge=1, le=100)
+
+
+class OffsetAuditRequest(BaseModel):
+    observed_probs: list[list[float]] = Field(min_length=1)
+    null_counterfactual_probs: list[list[float]] = Field(min_length=1)
+    labels: list[int] | None = None
+    max_safe_offset: float = Field(default=0.06, gt=0.0, lt=1.0)
 
 
 def create_app() -> FastAPI:
@@ -276,6 +284,28 @@ def create_app() -> FastAPI:
             "topk_order_flip_rate": rep.topk_order_flip_rate,
             "bf16_near_tie_hazard_rate": rep.bf16_near_tie_hazard_rate,
             "min_top1_margin": rep.min_top1_margin,
+        }
+
+    @app.post("/v1/offset-audit")
+    def offset_audit(req: OffsetAuditRequest) -> dict[str, object]:
+        try:
+            rep = audit_offset_prior_bias(
+                req.observed_probs,
+                req.null_counterfactual_probs,
+                req.labels,
+                max_safe_offset=req.max_safe_offset,
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        return {
+            "n_items": rep.n_items,
+            "n_classes": rep.n_classes,
+            "mean_null_prior": list(rep.mean_null_prior),
+            "constant_prior_offset": list(rep.constant_prior_offset),
+            "max_abs_prior_offset": rep.max_abs_prior_offset,
+            "raw_accuracy": rep.raw_accuracy,
+            "debiased_accuracy": rep.debiased_accuracy,
+            "prior_bias_hazard": rep.prior_bias_hazard,
         }
 
     return app
