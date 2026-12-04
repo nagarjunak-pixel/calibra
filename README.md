@@ -94,6 +94,7 @@ estimate = predict_accuracy(irt, anchors, new_model_responses[anchors])
   - The Bradley–Terry MLE checked against its closed form (Elo gap = 400·log₁₀ 3 for a 3:1 record).
 - **Bit-exact native ↔ NumPy kernels**, checked with Hypothesis property tests over random lengths, seeds and values.
 - **Gates:** ruff, `mypy --strict` on src and tests, pytest with **≥95% branch coverage** (currently 99%+), C++ built with `-Wall -Wextra -Werror` in CI. **No mocks.**
+- **`v1.3.0` — Information-Partitioned Financial Judge Audit (`src/calibra/information_partition_judge.py`, `POST /v1/finqa-partition`, `arXiv:2612.04322`):** Quantifies construct contamination when reference answers leak into context-determinacy judge prompts (`false_determinacy_inflation`) and measures exact tie-aware Mann-Whitney AUROC lift from prose-only judges to executable-formula verifiers.
 - **`v1.2.0` — `OffsetSplit` Prior-Bias Decomposition (`src/calibra/offset_bias_audit.py`, `POST /v1/offset-audit`, `arXiv:2611.39674`):** Separates prompt-independent constant label/option preference (measured on content-free or permuted null counterfactuals) from genuine input-conditional discrimination across binary and multi-class LLM judges and decision routers.
 
 ## Scope and honest limits

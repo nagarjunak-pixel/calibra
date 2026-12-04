@@ -10,6 +10,7 @@ from calibra import __version__
 from calibra.arena import bootstrap_leaderboard
 from calibra.calibration import brier_decomposition, expected_calibration_error
 from calibra.cross_backend_parity import audit_cross_backend_parity
+from calibra.information_partition_judge import audit_information_partition_contamination
 from calibra.integrity import cohen_kappa, detect_contamination, position_bias
 from calibra.offset_bias_audit import audit_offset_prior_bias
 from calibra.receipt_atomic_judge import (
@@ -97,6 +98,16 @@ class OffsetAuditRequest(BaseModel):
     null_counterfactual_probs: list[list[float]] = Field(min_length=1)
     labels: list[int] | None = None
     max_safe_offset: float = Field(default=0.06, gt=0.0, lt=1.0)
+
+
+class FinQAPartitionRequest(BaseModel):
+    ground_truth_determinate: list[int] = Field(min_length=2)
+    answer_exposed_verdicts: list[int] = Field(min_length=2)
+    answer_masked_verdicts: list[int] = Field(min_length=2)
+    calculation_correct: list[int] = Field(min_length=2)
+    prose_judge_scores: list[float] = Field(min_length=2)
+    executable_math_scores: list[float] = Field(min_length=2)
+    max_safe_inflation: float = Field(default=0.08, gt=0.0, lt=1.0)
 
 
 def create_app() -> FastAPI:
@@ -306,6 +317,32 @@ def create_app() -> FastAPI:
             "raw_accuracy": rep.raw_accuracy,
             "debiased_accuracy": rep.debiased_accuracy,
             "prior_bias_hazard": rep.prior_bias_hazard,
+        }
+
+    @app.post("/v1/finqa-partition")
+    def finqa_partition(req: FinQAPartitionRequest) -> dict[str, object]:
+        try:
+            rep = audit_information_partition_contamination(
+                ground_truth_determinate=req.ground_truth_determinate,
+                answer_exposed_verdicts=req.answer_exposed_verdicts,
+                answer_masked_verdicts=req.answer_masked_verdicts,
+                calculation_correct=req.calculation_correct,
+                prose_judge_scores=req.prose_judge_scores,
+                executable_math_scores=req.executable_math_scores,
+                max_safe_inflation=req.max_safe_inflation,
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        return {
+            "n_items": rep.n_items,
+            "answer_exposure_flip_rate": rep.answer_exposure_flip_rate,
+            "exposed_false_determinacy_rate": rep.exposed_false_determinacy_rate,
+            "masked_false_determinacy_rate": rep.masked_false_determinacy_rate,
+            "false_determinacy_inflation": rep.false_determinacy_inflation,
+            "prose_auroc": rep.prose_auroc,
+            "executable_math_auroc": rep.executable_math_auroc,
+            "auroc_lift": rep.auroc_lift,
+            "construct_contamination_hazard": rep.construct_contamination_hazard,
         }
 
     return app

@@ -13,6 +13,11 @@ from calibra.cross_backend_parity import (
     bf16_ulp_step,
     round_to_bf16,
 )
+from calibra.information_partition_judge import (
+    InformationPartitionAuditReport,
+    audit_information_partition_contamination,
+    exact_tie_aware_auroc,
+)
 from calibra.integrity import MinHasher, cohen_kappa, detect_contamination, krippendorff_alpha, position_bias
 from calibra.irt import fit_2pl, predict_accuracy, select_anchors
 from calibra.kernels import KernelBridge, get_bridge
@@ -42,10 +47,11 @@ from calibra.stats import (
 )
 from calibra.vernier_resolution import ModelRankEntry, VernierResolutionReport, vernier_rank_audit
 
-__version__ = "1.2.0"
+__version__ = "1.3.0"
 
 __all__ = [
     "CrossBackendParityReport",
+    "InformationPartitionAuditReport",
     "KernelBridge",
     "MinHasher",
     "ModelRankEntry",
@@ -56,6 +62,7 @@ __all__ = [
     "VernierResolutionReport",
     "__version__",
     "audit_cross_backend_parity",
+    "audit_information_partition_contamination",
     "audit_offset_prior_bias",
     "benjamini_hochberg",
     "bf16_ulp_step",
@@ -68,6 +75,7 @@ __all__ = [
     "detect_contamination",
     "evaluate_receipt_batch",
     "evaluate_tool_receipt",
+    "exact_tie_aware_auroc",
     "expected_calibration_error",
     "fit_2pl",
     "fit_temperature",
